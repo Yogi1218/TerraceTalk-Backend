@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>TerraceTalk - Test</title>
+  <style>
+    body { font-family: sans-serif; max-width: 500px; margin: 40px auto; padding: 0 20px; background: #0a0e1a; color: #f0f2ff; }
+    input, button { padding: 10px; margin: 6px 0; width: 100%; border-radius: 8px; border: 1px solid #333; font-size: 14px; }
+    input { background: #141c30; color: #f0f2ff; }
+    button { background: #E63946; color: white; border: none; cursor: pointer; font-weight: 700; }
+    #output { margin-top: 20px; }
+    .pred { background: #0f1525; border: 1px solid #222; border-radius: 8px; padding: 12px; margin-bottom: 8px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <h2>Save a Prediction</h2>
+  <input id="team1" placeholder="Team 1 (e.g. Brazil)"/>
+  <input id="team2" placeholder="Team 2 (e.g. France)"/>
+  <input id="score1" placeholder="Team 1 goals" type="number"/>
+  <input id="score2" placeholder="Team 2 goals" type="number"/>
+  <button id="save-btn">Save Prediction</button>
+
+  <h2>All Predictions</h2>
+  <button id="load-btn">Load Predictions</button>
+  <div id="output"></div>
+
+  <script>
+    const API = 'http://127.0.0.1:5000';
+
+    document.getElementById('save-btn').addEventListener('click', async () => {
+      const team1 = document.getElementById('team1').value;
+      const team2 = document.getElementById('team2').value;
+      const score1 = parseInt(document.getElementById('score1').value);
+      const score2 = parseInt(document.getElementById('score2').value);
+
+      const res = await fetch(`${API}/api/predict`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ team1, team2, score1, score2 })
+      });
+
+      const data = await res.json();
+      alert(data.message);
+    });
+
+    document.getElementById('load-btn').addEventListener('click', async () => {
+      const res = await fetch(`${API}/api/predictions`);
+      const data = await res.json();
+      const output = document.getElementById('output');
+      output.innerHTML = data.map(p => `
+        <div class="pred">
+          <strong>${p.team1} vs ${p.team2}</strong> — ${p.score}<br/>
+          <small>${p.created_at}</small>
+        </div>
+      `).join('');
+    });
+  </script>
+</body>
+</html>
